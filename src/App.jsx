@@ -8,7 +8,8 @@ gsap.registerPlugin(ScrollTrigger);
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Телефоны и планшеты без мыши: WebGL не грузим, показываем статичную картинку
 const LITE = window.matchMedia('(max-width: 820px), (hover: none) and (max-width: 1100px)').matches;
-const TITLES = ['Маяк', 'Проблема', 'Решение', 'Путь сигнала', 'Как работает', 'Управление', 'Для кого', 'Пилот'];
+const TITLES = ['Маяк', 'Проблема', 'Решение', 'Путь сигнала', 'Как работает', 'Управление', 'Для кого', 'Пилот', 'clasp', 'clasp: возможности', 'clasp: инструменты'];
+const IMG = (f) => `${import.meta.env.BASE_URL}clasp/${f}.webp`;
 // TODO: заменить на реальный Telegram команды (без @)
 const TG = 'majak_pilot';
 
@@ -124,6 +125,18 @@ export default function App() {
       gsap.utils.toArray('.more p, .facts span, .li, .stat, .node').forEach((el, k) => {
         gsap.fromTo(el, { x: -40, opacity: 0 }, { x: 0, opacity: 1, ease: 'power2.out', scrollTrigger: st(el, 'top 98%', 'top 65%', 1) });
       });
+
+      // clasp: веер скриншотов раскрывается, сетка скриншотов собирается
+      const fan = gsap.utils.toArray('.fan img');
+      fan.forEach((img, k) => {
+        gsap.fromTo(img, { rotate: 0, xPercent: 0, y: 60, opacity: 0.2 },
+          { rotate: (k - 1) * 9, xPercent: (k - 1) * 62, y: Math.abs(k - 1) * 26, opacity: 1, ease: 'power2.out', scrollTrigger: st('#clasp-features', 'top 85%', 'top 15%', 1) });
+      });
+      gsap.utils.toArray('.grid4 img').forEach((img, k) => {
+        gsap.fromTo(img, { scale: 0.6, rotate: k % 2 ? 8 : -8, opacity: 0 },
+          { scale: 1, rotate: 0, opacity: 1, ease: 'power2.out', scrollTrigger: st('#clasp-tools', 'top 90%', 'top 30%', 1) });
+      });
+      gsap.fromTo('.clasp-logo', { scale: 0.3, rotate: -90 }, { scale: 1, rotate: 0, ease: 'power2.out', scrollTrigger: st('#clasp', 'top 95%', 'top 30%', 1) });
 
       // «Спасибо!» вырастает из маленького и резко раскрывается
       gsap.fromTo('.thanks', { scale: 0.25, letterSpacing: '-0.15em' }, { scale: 1, letterSpacing: '0em', ease: 'sine.inOut', scrollTrigger: st('.thanks', 'top 100%', 'top 50%', 1.2) });
@@ -345,6 +358,70 @@ export default function App() {
         {/* ЭКРАН 8 (~6 сек)
             Спикер 1: «Мы ищем школу для пилота — начнём с одного класса.»
             Спикер 2: «Напишите нам, покажем бота вживую. Спасибо!» */}
+
+        {/* ———————————— ПРОЕКТ 2: clasp ———————————— */}
+        <section id="clasp" className="screen clasp-hero">
+          <div className="reveal center">
+            <img className="clasp-logo" src={IMG('logo')} alt="Логотип clasp" width="140" height="140" />
+            <Glass className="pill">Проект 2 · Android · Kotlin + Jetpack Compose</Glass>
+            <h2 className="big clasp-title">clasp</h2>
+            <p className="lead">Вся школа в одном удобном приложении</p>
+            <p className="sub">Неофициальный клиент BilimClass для Android: расписание, оценки, домашка и аналитика — быстро, красиво и офлайн.</p>
+            <div className="facts"><span>Material 3 Expressive</span><span>Русский и казахский</span><span>Работает офлайн</span><span>Тёмная тема и AMOLED</span></div>
+          </div>
+        </section>
+        {/* ЭКРАН 9 — clasp (~8 сек)
+            Спикер 1: «Второй наш проект — clasp, удобный клиент электронного дневника BilimClass для Android.»
+            Спикер 2: «Расписание, оценки и домашка в одном красивом приложении, даже без интернета.» */}
+
+        <section id="clasp-features" className="screen left clasp">
+          <div className="reveal col">
+            <span className="kicker">clasp · Возможности</span>
+            <h2>Всё о школе — в кармане</h2>
+            <p className="sub">Шесть вкладок: Главная, Расписание, Предметы, Аналитика, Рост и Ещё.</p>
+            <div className="list">
+              <Glass className="li"><b>Расписание со звонками</b><span>Текущий урок, обратный отсчёт до звонка и отметки о домашке.</span></Glass>
+              <Glass className="li"><b>Оценки в процентах</b><span>Официальная шкала и веса ФО/СОР/СОЧ — видно, чего не хватает до «5».</span></Glass>
+              <Glass className="li"><b>Песочница оценок</b><span>Прогноз четверти и планировщик: «сколько пятёрок нужно».</span></Glass>
+            </div>
+          </div>
+          <div className="shots fan reveal" aria-label="Скриншоты clasp">
+            <img src={IMG('home')} alt="clasp: главный экран" loading="lazy" />
+            <img src={IMG('schedule')} alt="clasp: расписание" loading="lazy" />
+            <img src={IMG('subjects')} alt="clasp: предметы" loading="lazy" />
+          </div>
+        </section>
+        {/* ЭКРАН 10 — возможности (~8 сек)
+            Спикер 1: «Расписание с отсчётом до звонка, оценки в процентах по официальной шкале.»
+            Спикер 2: «А песочница оценок показывает, сколько пятёрок нужно до цели.» */}
+
+        <section id="clasp-tools" className="screen right clasp">
+          <div className="shots grid4 reveal" aria-label="Ещё скриншоты clasp">
+            <img src={IMG('analytics')} alt="clasp: аналитика" loading="lazy" />
+            <img src={IMG('growth')} alt="clasp: зона роста" loading="lazy" />
+            <img src={IMG('ocr')} alt="clasp: распознавание учебника" loading="lazy" />
+            <img src={IMG('books')} alt="clasp: библиотека" loading="lazy" />
+          </div>
+          <div className="reveal col">
+            <span className="kicker">clasp · Инструменты и рост</span>
+            <h2>Учиться проще</h2>
+            <div className="more">
+              <p>Аналитика: средние по предметам, динамика оценок, тепловая карта.</p>
+              <p>Зона роста: цель на четверть, достижения и план домашки на неделю.</p>
+              <p>OCR учебника прямо на телефоне — русский и казахский.</p>
+              <p>PDF-библиотека и учебники с okulyk.kz внутри приложения.</p>
+            </div>
+            <div className="chips">
+              {['Kotlin', 'Jetpack Compose', 'Clean Architecture', 'Room', 'Ktor', 'Tesseract OCR', 'Виджет'].map((c, i) => (
+                <Glass key={c} className={`chip ${i < 2 ? 'on' : ''}`}>{c}</Glass>
+              ))}
+            </div>
+            <p className="note">Безопасность: вход только через официальную страницу, сессия в зашифрованном хранилище, пароли не сохраняются. Проект независимый и неофициальный.</p>
+          </div>
+        </section>
+        {/* ЭКРАН 11 — инструменты (~8 сек)
+            Спикер 1: «Есть аналитика, зона роста и распознавание страницы учебника прямо на телефоне.»
+            Спикер 2: «Вход только через официальный сайт, данные зашифрованы. Спасибо!» */}
       </main>
 
       <nav className="dots" aria-label="Экраны">

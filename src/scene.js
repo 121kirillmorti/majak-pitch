@@ -20,15 +20,18 @@ function glowTexture() {
 
 // Детерминированный псевдослучай — сцена одинаковая на каждом показе
 // Ключевые кадры по прогрессу прокрутки (6 экранов → p = 0, .2, .4, .6, .8, 1), как в «Орбите»
-const KF = [ // ключевые кадры «Орбиты», 8 экранов → p = i / 7
-  { p: 0 / 7, x: 0.0, y: -1.72, s: 1.75 },
-  { p: 1 / 7, x: 1.15, y: 0.0, s: 1.0 },
-  { p: 2 / 7, x: -1.15, y: 0.0, s: 1.05 },
-  { p: 3 / 7, x: 1.1, y: 0.0, s: 1.0 },
-  { p: 4 / 7, x: 0.0, y: 0.38, s: 1.12 },
-  { p: 5 / 7, x: -1.1, y: 0.0, s: 1.0 },
-  { p: 6 / 7, x: 1.1, y: 0.0, s: 1.0 },
-  { p: 7 / 7, x: 0.0, y: 0.72, s: 0.6 },
+const KF = [ // ключевые кадры «Орбиты», 11 экранов → p = i / 10
+  { p: 0 / 10, x: 0.0, y: -1.72, s: 1.75 },
+  { p: 1 / 10, x: 1.15, y: 0.0, s: 1.0 },
+  { p: 2 / 10, x: -1.15, y: 0.0, s: 1.05 },
+  { p: 3 / 10, x: 1.1, y: 0.0, s: 1.0 },
+  { p: 4 / 10, x: 0.0, y: 0.38, s: 1.12 },
+  { p: 5 / 10, x: -1.1, y: 0.0, s: 1.0 },
+  { p: 6 / 10, x: 1.1, y: 0.0, s: 1.0 },
+  { p: 7 / 10, x: 0.0, y: 0.72, s: 0.6 },
+  { p: 8 / 10, x: 0.0, y: -1.95, s: 1.5 },   // clasp: планета-горизонт снизу
+  { p: 9 / 10, x: -1.35, y: 1.0, s: 0.45 },  // clasp: маленькая, в углу
+  { p: 10 / 10, x: 1.35, y: -1.0, s: 0.45 },
 ];
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -217,7 +220,7 @@ export function mountScene(canvas, { animate = true } = {}) {
     group.rotation.y = idle + prog * Math.PI * 1.6;
     group.rotation.x = 0.35 + prog * 0.4;
     // «Маяк» гасит тревожный узел между 2-м и 3-м экраном
-    const c = Math.max(state.calm, sstep(0.2, 0.285, prog));
+    const c = Math.max(state.calm, sstep(0.14, 0.2, prog));
     const col = C_ALERT.clone().lerp(C_CALM, c);
     const pulse = animate ? 0.5 + 0.5 * Math.sin(t * 3.2) : 0.6;
     core.material.color.copy(col); halo.material.color.copy(col);
@@ -231,9 +234,9 @@ export function mountScene(canvas, { animate = true } = {}) {
     pMat.uniforms.uTime.value = t;
     earth.rotation.y = t * 0.12 + prog * Math.PI * 3; // крутится быстрее, когда листаешь
     // тревожная точка едет по связям роя вместе с прокруткой
-    const P = route.getPointAt(Math.min(1, prog * 1.15));
+    const P = route.getPointAt(Math.min(1, prog * 1.6));
     core.position.copy(P); halo.position.copy(P); wave.position.copy(P);
-    trail.geometry.setDrawRange(0, Math.floor(200 * Math.min(1, prog * 1.15)));
+    trail.geometry.setDrawRange(0, Math.floor(200 * Math.min(1, prog * 1.6)));
     trail.material.opacity = 0.55;
     trail.material.color.copy(col);
     pulses.forEach(({ sp: q, c: cv, off, speed }) => {
