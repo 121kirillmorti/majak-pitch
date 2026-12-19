@@ -121,6 +121,21 @@ export function mountScene(canvas, { animate = true } = {}) {
   const lineMat = new THREE.LineBasicMaterial({ color: C_CALM, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
   group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), lineMat));
 
+  // Звёздное небо из «Орбиты» + цветные звёзды
+  const SN = 2600, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3);
+  const tint = [new THREE.Color('#ffffff'), new THREE.Color('#b9e6ff'), new THREE.Color('#e7c6ff'), new THREE.Color('#ffd9b8')];
+  for (let i = 0; i < SN; i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 60);
+    sp.set([v.x, v.y, v.z], i * 3);
+    sc.set(tint[i % 4].toArray(), i * 3);
+  }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+  const starMat = new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true });
+  const stars = new THREE.Points(sg, starMat);
+  scene.add(stars);
+
   // Тревожный узел: ядро + ореол + «волна», которой Маяк его гасит
   const glowMap = glowTexture();
   const mk = (scale, opacity) => {
@@ -165,6 +180,8 @@ export function mountScene(canvas, { animate = true } = {}) {
     wave.scale.setScalar(0.2 + 1.4 * c);
     pMat.uniforms.uTime.value = t;
     earth.rotation.y = t * 0.12;
+    stars.rotation.y = prog * 0.7 + t * 0.006; stars.rotation.x = prog * 0.2;
+    starMat.opacity = 0.7 + 0.15 * Math.sin(t * 0.8); // мерцание
     lineMat.color.setHSL((0.55 + Math.sin(t * 0.15) * 0.12 + 1) % 1, 0.8, 0.72); // дуги переливаются
     renderer.render(scene, camera);
   }
