@@ -81,6 +81,15 @@ export function mountScene(canvas, { animate = true } = {}) {
   }));
   group.add(earth);
 
+  // Атмосфера Земли (шейдер-ободок из «Орбиты»)
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(0.8, 48, 48), new THREE.ShaderMaterial({
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 3.0);
+      gl_FragColor = vec4(vec3(0.45, 0.7, 1.0) * i * 0.35, 1.0); }`,
+  }));
+  atmo.scale.setScalar(1.14); group.add(atmo);
+
   // Точки — мягкое свечение через тот же additive-шейдер
   const pGeo = new THREE.BufferGeometry().setFromPoints(pos);
   const sizes = new Float32Array(N).map(() => 0.6 + rand() * 0.8);
@@ -105,6 +114,7 @@ export function mountScene(canvas, { animate = true } = {}) {
   // Дуги: каждый узел связан с 2 ближайшими
   const seg = [];
   const linked = new Set();
+  const curves = [];
   for (let i = 0; i < N; i++) {
     const near = pos.map((p, j) => [j, p.distanceToSquared(pos[i])]).filter(([j]) => j !== i)
       .sort((a, b) => a[1] - b[1]).slice(0, i === ALERT ? 5 : 2);
@@ -114,7 +124,8 @@ export function mountScene(canvas, { animate = true } = {}) {
       const a = pos[i], b = pos[j];
       const mid = a.clone().add(b).multiplyScalar(0.5);
       mid.multiplyScalar(1 + a.distanceTo(b) * 0.25); // выгибаем наружу — дуга
-      const pts = new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(14);
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b); curves.push(curve);
+      const pts = curve.getPoints(14);
       for (let k = 0; k < pts.length - 1; k++) seg.push(pts[k], pts[k + 1]);
     });
   }
@@ -143,6 +154,26 @@ export function mountScene(canvas, { animate = true } = {}) {
     s.position.copy(pos[ALERT]); s.scale.setScalar(scale); group.add(s); return s;
   };
   const halo = mk(0.6, 0.8), core = mk(0.18, 1), wave = mk(0.2, 0);
+
+  // Маршрут тревожной точки: цепочка ближайших узлов — точка едет по связям при прокрутке
+  const chain = [ALERT], used = new Set([ALERT]);
+  for (let k = 0; k < 9; k++) {
+    const cur = pos[chain[chain.length - 1]];
+    let best = -1, bd = Infinity;
+    pos.forEach((p, j) => { if (!used.has(j)) { const d = p.distanceToSquared(cur); if (d < bd) { bd = d; best = j; } } });
+    chain.push(best); used.add(best);
+  }
+  const route = new THREE.CatmullRomCurve3(chain.map((j) => pos[j].clone()));
+  const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(route.getPoints(200)),
+    new THREE.LineBasicMaterial({ color: C_CALM, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  trail.geometry.setDrawRange(0, 0); group.add(trail);
+
+  // От себя: сигналы-«сообщения», которые бегут по дугам между учениками
+  const pulses = Array.from({ length: 22 }, (_, k) => {
+    const sp2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: C_CALM.clone(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    sp2.scale.setScalar(0.09); group.add(sp2);
+    return { sp: sp2, c: curves[(k * 7) % curves.length], off: rand(), speed: 0.25 + rand() * 0.35 };
+  });
 
   const state = { calm: 0, progress: 0 };
   let raf = 0, last = performance.now(), t = 0, prog = 0, idle = 0, mobile = false;
@@ -179,7 +210,19 @@ export function mountScene(canvas, { animate = true } = {}) {
     wave.material.color.copy(C_CALM); wave.material.opacity = 0.7 * w;
     wave.scale.setScalar(0.2 + 1.4 * c);
     pMat.uniforms.uTime.value = t;
-    earth.rotation.y = t * 0.12;
+    earth.rotation.y = t * 0.12 + prog * Math.PI * 3; // крутится быстрее, когда листаешь
+    // тревожная точка едет по связям роя вместе с прокруткой
+    const P = route.getPointAt(Math.min(1, prog * 1.15));
+    core.position.copy(P); halo.position.copy(P); wave.position.copy(P);
+    trail.geometry.setDrawRange(0, Math.floor(200 * Math.min(1, prog * 1.15)));
+    trail.material.opacity = 0.55;
+    trail.material.color.copy(col);
+    pulses.forEach(({ sp: q, c: cv, off, speed }) => {
+      const u = animate ? (t * speed + off) % 1 : off;
+      q.position.copy(cv.getPoint(u));
+      q.material.opacity = Math.sin(Math.PI * u) * 0.9;
+      q.material.color.setHSL((0.55 + u * 0.25) % 1, 0.9, 0.75);
+    });
     stars.rotation.y = prog * 0.7 + t * 0.006; stars.rotation.x = prog * 0.2;
     starMat.opacity = 0.7 + 0.15 * Math.sin(t * 0.8); // мерцание
     lineMat.color.setHSL((0.55 + Math.sin(t * 0.15) * 0.12 + 1) % 1, 0.8, 0.72); // дуги переливаются
