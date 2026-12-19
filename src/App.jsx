@@ -276,14 +276,8 @@ export default function App() {
             <p className="lead">Начнём с одного класса.</p>
             {/* «сводка через месяц» — предложение формата пилота, уточнить с командой */}
             <p className="sub">Настроим правила вместе со школой и через месяц покажем сводку: что изменилось в чате.</p>
-            {!sent ? (
-              <Glass as="form" className="join-form" onSubmit={submit}>
-                <input required value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Школа и Telegram" aria-label="Школа и Telegram" />
-                <button className="btn btn-black" type="submit">Хочу пилот</button>
-              </Glass>
-            ) : (
-              <Glass className="join-form done">Готово! Открыли Telegram — отправьте сообщение.</Glass>
-            )}
+            <p className="thanks">Спасибо!</p>
+            <p className="sub">Спокойствие в каждом классе — с «Маяком».</p>
           </div>
           <footer>
             <span>Маяк · спокойствие в каждом классе</span>
