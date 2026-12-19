@@ -248,3 +248,12 @@ html,body{background:#03040b}
 .globe{z-index:0}
 .vignette{background:radial-gradient(ellipse at center,transparent 60%,rgba(3,4,11,.6))}
 @media (prefers-reduced-motion:reduce){.space,.space i{animation:none}}
+
+/* Ещё анимации: парящие карточки и пульс главной кнопки */
+.phone,.mini,.flow,.stats{animation:float 6s ease-in-out infinite}
+.stats{animation-delay:1.5s}
+@keyframes float{50%{transform:translateY(-8px)}}
+.hero .btn-black{animation:glowpulse 2.8s ease-in-out infinite}
+@keyframes glowpulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 1px #000,0 0 40px rgba(143,211,255,.55)}}
+.kicker{background:linear-gradient(90deg,#9ca3af,#fff,#9ca3af);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:iri 5s linear infinite}
+@media (prefers-reduced-motion:reduce){.phone,.mini,.flow,.stats,.hero .btn-black,.kicker{animation:none}}

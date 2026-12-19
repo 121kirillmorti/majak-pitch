@@ -55,16 +55,16 @@ export function mountScene(canvas, { animate = true } = {}) {
   const pos = [];
   for (let i = 0; i < N; i++) {
     const v = new THREE.Vector3(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1).normalize();
-    v.multiplyScalar(0.98 + rand() * 0.55); // рой кружит вокруг планеты
+    v.multiplyScalar(1.1 + rand() * 0.55); // рой кружит вокруг планеты
     pos.push(v);
   }
-  pos[ALERT].set(0.6, 0.4, 1.15); // тревожный узел ближе к камере
+  pos[ALERT].set(0.7, 0.45, 1.3); // тревожный узел ближе к камере
 
   // Планета из «Орбиты» в центре роя: день/ночь + френель-свечение
   const tl = new THREE.TextureLoader(), base = import.meta.env.BASE_URL + 'tex/';
   const dayTex = tl.load(base + 'earth_atmos_2048.jpg'); dayTex.colorSpace = THREE.SRGBColorSpace;
   const nightTex = tl.load(base + 'earth_lights_2048.png'); nightTex.colorSpace = THREE.SRGBColorSpace;
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(0.8, 64, 64), new THREE.ShaderMaterial({
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 64), new THREE.ShaderMaterial({
     uniforms: { uDay: { value: dayTex }, uNight: { value: nightTex } },
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position,1.0);
@@ -82,7 +82,7 @@ export function mountScene(canvas, { animate = true } = {}) {
   group.add(earth);
 
   // Атмосфера Земли (шейдер-ободок из «Орбиты»)
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(0.8, 48, 48), new THREE.ShaderMaterial({
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(0.92, 48, 48), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 3.0);
@@ -131,6 +131,25 @@ export function mountScene(canvas, { animate = true } = {}) {
   }
   const lineMat = new THREE.LineBasicMaterial({ color: C_CALM, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
   group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), lineMat));
+
+  // Далёкие планеты на заднем плане
+  const planetMat = (a, b) => new THREE.ShaderMaterial({
+    uniforms: { cA: { value: new THREE.Color(a) }, cB: { value: new THREE.Color(b) } },
+    vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 cA; uniform vec3 cB; varying vec3 vN; varying vec3 vP;
+      void main(){ float l = max(dot(vN, normalize(vec3(-0.5,0.4,0.8))), 0.0);
+        float band = 0.5 + 0.5 * sin(vP.y * 9.0 + sin(vP.x * 3.0));
+        vec3 col = mix(cA, cB, band) * (0.12 + 0.95 * l);
+        col += cB * pow(1.0 - max(vN.z, 0.0), 3.0) * 0.6;
+        gl_FragColor = vec4(col, 1.0); }`,
+  });
+  const far = new THREE.Group(); scene.add(far);
+  const mkPlanet = (r, a, b, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 48), planetMat(a, b)); m.position.set(x, y, z); far.add(m); return m; };
+  const pA = mkPlanet(1.4, '#3a1d6e', '#c68bff', -9, 4, -18);
+  const pB = mkPlanet(0.9, '#5a2a12', '#ffb36b', 10, -3.5, -16);
+  const pC = mkPlanet(0.55, '#0e3b4a', '#7fe3ff', 6, 5.5, -12);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.9, 96), new THREE.MeshBasicMaterial({ color: '#ffcf9a', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.set(1.2, 0.3, 0.2); pB.add(ring);
 
   // Звёздное небо из «Орбиты» + цветные звёзды
   const SN = 2600, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3);
@@ -223,6 +242,8 @@ export function mountScene(canvas, { animate = true } = {}) {
       q.material.opacity = Math.sin(Math.PI * u) * 0.9;
       q.material.color.setHSL((0.55 + u * 0.25) % 1, 0.9, 0.75);
     });
+    far.position.x = -prog * 3; far.position.y = prog * 1.5; // параллакс планет при прокрутке
+    pA.rotation.y = t * 0.05 + prog * 2; pB.rotation.y = -t * 0.07 - prog * 2.5; pC.rotation.y = t * 0.1 + prog * 3;
     stars.rotation.y = prog * 0.7 + t * 0.006; stars.rotation.x = prog * 0.2;
     starMat.opacity = 0.7 + 0.15 * Math.sin(t * 0.8); // мерцание
     lineMat.color.setHSL((0.55 + Math.sin(t * 0.15) * 0.12 + 1) % 1, 0.8, 0.72); // дуги переливаются
