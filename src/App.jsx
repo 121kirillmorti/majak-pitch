@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ChatSim, { MiniSim } from './ChatSim.jsx';
+import { MiniSim } from './ChatSim.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Телефоны и планшеты без мыши: WebGL не грузим, показываем статичную картинку
 const LITE = window.matchMedia('(max-width: 820px), (hover: none) and (max-width: 1100px)').matches;
-const TITLES = ['Маяк', 'Проблема', 'Решение', 'В чате', 'Как работает', 'Управление', 'Для кого', 'Пилот'];
+const TITLES = ['Маяк', 'Проблема', 'Решение', 'Путь сигнала', 'Как работает', 'Управление', 'Для кого', 'Пилот'];
 // TODO: заменить на реальный Telegram команды (без @)
 const TG = 'majak_pilot';
 
@@ -206,16 +206,27 @@ export default function App() {
 
         <section id="chat" className="screen left">
           <div className="reveal col">
-            <span className="kicker">03 · Как это выглядит</span>
-            <h2>Попробуйте сами</h2>
-            <p className="sub">Живая симуляция группы 7 «Б». Нажмите «Демо» или напишите что-нибудь обидное — и посмотрите, что сделает «Маяк».</p>
-            <ChatSim />
+            <span className="kicker">03 · Путь сигнала</span>
+            <h2>От обидного сообщения до учителя — 2 секунды</h2>
+            <p className="sub">Пока класс общается как обычно, «Маяк» тихо читает поток. Как только кого-то задевают — сигнал уходит по цепочке.</p>
+            <div className="flow" aria-hidden="true">
+              <Glass className="node"><b>💬 Сообщение</b><span>«ты тупой 🤡»</span></Glass>
+              <div className="wire"><i /></div>
+              <Glass className="node hot"><b>🛡 Маяк</b><span>скрывает за секунду</span></Glass>
+              <div className="wire"><i /></div>
+              <Glass className="node"><b>🔔 Классрук</b><span>сигнал + контекст</span></Glass>
+            </div>
+            <div className="more">
+              <p>Понимает сленг, эмодзи-намёки и травлю группой одного ученика.</p>
+              <p>Учитель видит цитату, участников и историю — без скриншотов от детей.</p>
+              <p>Класс не видит разборов: никто не опозорен, конфликт не разгорается.</p>
+            </div>
+            <div className="facts"><span>~2 сек до сигнала</span><span>0 публичных разборов</span><span>Каждый случай в истории</span></div>
           </div>
         </section>
-        {/* ЭКРАН 4 — демо чата (~8 сек)
-            Нажать «▶ Демо» в начале реплики Спикера 1 — сценарий идёт ~10 сек.
-            Спикер 1: «Это живая симуляция: бот присылает домашку, а учитель шлёт объявления командой.»
-            Спикер 2: «Смотрите — обидное сообщение Пети скрыто, а классруку сразу пришёл сигнал в личку.» */}
+        {/* ЭКРАН 4 — путь сигнала (~7 сек)
+            Спикер 1: «Вот путь сигнала: обидное сообщение — „Маяк“ — классный руководитель.»
+            Спикер 2: «На всё уходит пара секунд, и никто в классе не опозорен.» */}
 
         <section id="how" className="screen glow-screen">
           <div className="reveal center">
