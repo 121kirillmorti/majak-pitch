@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ChatSim from './ChatSim.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -199,21 +200,15 @@ export default function App() {
         <section id="chat" className="screen left">
           <div className="reveal col">
             <span className="kicker">03 · Как это выглядит</span>
-            <h2>Один день в чате 7 «Б»</h2>
-            <p className="sub">Бот незаметен, пока всё хорошо. Помогает классу и вмешивается, только когда кого-то задевают.</p>
-            <Glass className="phone chat">
-              <div className="phone-top"><b>Чат 7 «Б»</b><span>28 участников</span></div>
-              <div className="bubble bot"><b>Маяк · 16:00</b>Домашка на завтра: алгебра № 214–216, литература — стр. 48.</div>
-              <div className="bubble"><b>Даня</b>Кто решил 215? 🙏</div>
-              <div className="bubble hidden"><b>Маяк</b>Сообщение скрыто: оно может кого-то обидеть.</div>
-              <div className="bubble bot"><b>Маяк · 19:00</b>Напоминание: завтра экскурсия, сбор в 8:30.</div>
-              <div className="bubble dm"><b>Лично классруку</b>Сигнал в 7 «Б»: оскорбление в адрес ученика. Контекст и участники — внутри.</div>
-            </Glass>
+            <h2>Попробуйте сами</h2>
+            <p className="sub">Живая симуляция группы 7 «Б». Нажмите «Демо» или напишите что-нибудь обидное — и посмотрите, что сделает «Маяк».</p>
+            <ChatSim />
           </div>
         </section>
         {/* ЭКРАН 4 — демо чата (~8 сек)
-            Спикер 1: «Так выглядит обычный день: бот сам присылает домашку и напоминания.»
-            Спикер 2: «А обидное сообщение тихо исчезает — и классный руководитель сразу получает сигнал в личку.» */}
+            Нажать «▶ Демо» в начале реплики Спикера 1 — сценарий идёт ~10 сек.
+            Спикер 1: «Это живая симуляция: бот присылает домашку, а учитель шлёт объявления командой.»
+            Спикер 2: «Смотрите — обидное сообщение Пети скрыто, а классруку сразу пришёл сигнал в личку.» */}
 
         <section id="how" className="screen glow-screen">
           <div className="reveal center">
