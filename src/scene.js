@@ -64,15 +64,18 @@ export function mountScene(canvas, { animate = true } = {}) {
   pGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
   const pMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uColor: { value: C_CALM }, uPx: { value: renderer.getPixelRatio() } },
-    vertexShader: `attribute float aSize; uniform float uPx; varying float vFade;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+    uniforms: { uColor: { value: C_CALM }, uPx: { value: renderer.getPixelRatio() }, uTime: { value: 0 } },
+    vertexShader: `attribute float aSize; uniform float uPx; varying float vFade; varying vec3 vP;
+      void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position,1.0);
         vFade = smoothstep(9.0, 4.0, -mv.z);
         gl_PointSize = aSize * 26.0 * uPx / -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 uColor; varying float vFade;
+    fragmentShader: `uniform vec3 uColor; uniform float uTime; varying float vFade; varying vec3 vP;
       void main(){ float d = length(gl_PointCoord - 0.5);
         float a = smoothstep(0.5, 0.0, d); a = a * a;
-        gl_FragColor = vec4(uColor * (0.6 + a), a * (0.35 + 0.65 * vFade)); }`,
+        // перелив: радужная палитра бежит по рою
+        vec3 iri = 0.55 + 0.45 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + uTime * 0.07 + vP.x * 0.35 + vP.y * 0.25));
+        vec3 col = mix(uColor, iri, 0.55);
+        gl_FragColor = vec4(col * (0.6 + a), a * (0.35 + 0.65 * vFade)); }`,
   });
   group.add(new THREE.Points(pGeo, pMat));
 
@@ -137,6 +140,8 @@ export function mountScene(canvas, { animate = true } = {}) {
     const w = Math.sin(Math.PI * c);
     wave.material.color.copy(C_CALM); wave.material.opacity = 0.7 * w;
     wave.scale.setScalar(0.2 + 1.4 * c);
+    pMat.uniforms.uTime.value = t;
+    lineMat.color.setHSL((0.55 + Math.sin(t * 0.15) * 0.12 + 1) % 1, 0.8, 0.72); // дуги переливаются
     renderer.render(scene, camera);
   }
 

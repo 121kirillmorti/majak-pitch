@@ -148,6 +148,7 @@ export default function App() {
             <Glass className="pill">Бот-модератор школьных чатов · Telegram</Glass>
             <h1>Маяк</h1>
             <p className="lead">Спокойствие в каждом классе</p>
+            <p className="sub">Следит за чатом класса, тихо гасит травлю и помогает учителю — без слежки и публичного позора.</p>
             <div className="row">
               <a href="#join" className="btn btn-black">Запустить пилот</a>
               <a href="#how" className="btn btn-ghost">Как это работает ↓</a>
@@ -165,6 +166,7 @@ export default function App() {
             <h2 className="stat-num">32%</h2>
             <p className="lead">учеников травили сверстники за последний месяц.</p>
             <p className="punch">А чат класса учитель не видит.</p>
+            <p className="sub">Оскорбления, обидные стикеры и травля всем классом происходят там, куда взрослые не заглядывают.</p>
             <div className="chips"><Glass className="chip">ЮНЕСКО, 2019</Glass></div>
           </div>
         </section>
@@ -177,6 +179,7 @@ export default function App() {
           <div className="reveal col">
             <span className="kicker">02 · Решение</span>
             <h2>Тихо, без позора</h2>
+            <p className="sub">«Маяк» не наказывает публично. Он убирает удар и даёт взрослому шанс вмешаться вовремя.</p>
             <Glass className="phone">
               <div className="phone-top"><b>Чат 7 «Б»</b><span>Маяк включён</span></div>
               {ACTIONS.map((a) => (
@@ -202,6 +205,7 @@ export default function App() {
               <Glass className="stat"><b>2 · Скрывает</b><span>обидное сообщение</span></Glass>
               <Glass className="stat"><b>3 · Пишет</b><span>классруку с контекстом</span></Glass>
             </div>
+            <p className="sub">Учитель видит цитату и участников — и сам решает, как поговорить с детьми.</p>
           </div>
         </section>
         {/* ЭКРАН 4 (~10 сек)
@@ -212,6 +216,7 @@ export default function App() {
           <div className="reveal col">
             <span className="kicker">04 · Для кого и приватность</span>
             <h2>Свои правила у каждого класса</h2>
+            <p className="sub">Школа задаёт правила, учитель — строгость. А ещё «Маяк» берёт на себя рутину класса.</p>
             <div className="list">
               <Glass className="li"><b>Школам</b><span>Строгость и модераторы под класс.</span></Glass>
               <Glass className="li"><b>Приватность</b><span>Только чат класса. Личку не читает.</span></Glass>
@@ -234,6 +239,8 @@ export default function App() {
           <div className="reveal center">
             <h2 className="big">Пилот в вашей школе</h2>
             <p className="lead">Начнём с одного класса.</p>
+            {/* «сводка через месяц» — предложение формата пилота, уточнить с командой */}
+            <p className="sub">Настроим правила вместе со школой и через месяц покажем сводку: что изменилось в чате.</p>
             {!sent ? (
               <Glass as="form" className="join-form" onSubmit={submit}>
                 <input required value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Школа и Telegram" aria-label="Школа и Telegram" />
