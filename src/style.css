@@ -147,3 +147,13 @@ h2.stat-num{background:none;color:var(--warm);animation:none}
 .sub{margin-top:12px;font-size:clamp(15px,1.25vw,17px);line-height:1.55;color:#c4c4cc;max-width:470px;text-shadow:0 2px 14px #000}
 .center .sub{max-width:560px;text-align:center}
 @media (prefers-reduced-motion:reduce){h1,h2{animation:none}}
+
+/* Демо-чат */
+.phone.chat{display:flex;flex-direction:column;gap:8px}
+.bubble{align-self:flex-start;max-width:88%;padding:9px 13px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.08);font-size:13.5px;line-height:1.4;color:#e4e4e7}
+.bubble b{display:block;font-size:11.5px;color:#a1a1aa;margin-bottom:2px}
+.bubble.bot{background:rgba(143,211,255,.14);box-shadow:inset 0 0 0 1px rgba(143,211,255,.25)}
+.bubble.bot b{color:var(--calm)}
+.bubble.hidden{font-style:italic;color:#a1a1aa;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px dashed rgba(255,255,255,.15)}
+.bubble.dm{align-self:flex-end;border-radius:16px 16px 4px 16px;background:rgba(255,138,76,.16);box-shadow:inset 0 0 0 1px rgba(255,138,76,.4)}
+.bubble.dm b{color:var(--warm)}
