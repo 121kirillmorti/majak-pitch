@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ChatSim from './ChatSim.jsx';
+import ChatSim, { MiniSim } from './ChatSim.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -278,6 +278,7 @@ export default function App() {
             <p className="sub">Настроим правила вместе со школой и через месяц покажем сводку: что изменилось в чате.</p>
             <p className="thanks">Спасибо!</p>
             <p className="sub">Спокойствие в каждом классе — с «Маяком».</p>
+            <MiniSim />
           </div>
           <footer>
             <span>Маяк · спокойствие в каждом классе</span>

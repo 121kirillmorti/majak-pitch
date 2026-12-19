@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // Симулятор группы Telegram «7 Б» с ботом «Маяк» (для живого показа на питче).
 // Логика повторяет bot/majak_bot.py: фильтр травли + команды учителя.
-const BAD = /(дура|тупо|тупая|тупой|лох|урод|чмо|ничтож|заткн|ненавиж|убью|жирн|🤡)/i;
+export const BAD = /(дура|тупо|тупая|тупой|лох|урод|чмо|ничтож|заткн|ненавиж|убью|жирн|🤡)/i;
 const HW = 'Домашка на завтра:\n• алгебра — № 214–216\n• литература — стр. 48, вопросы 1–3';
 const SOS = /(мне плохо|помогите|не хочу жить|меня травят|меня бьют)/i;
 const ASK_HW = /(что задали|что по домашке|какая домашка|домашка\?)/i;
@@ -98,6 +98,45 @@ export default function ChatSim() {
         {dms.length === 0 && <p className="sim-empty">Пока тихо. Сигналы появятся здесь.</p>}
         {dms.map((d, i) => <div key={i} className="bubble dm"><b>Маяк · {d.t}</b>{d.text}</div>)}
       </div>
+    </div>
+  );
+}
+
+// Мини-эмуляция для финала: поток сообщений, «Маяк» сам находит мат и оскорбления
+const FEED = [
+  ['Аня', 'Кто идёт на физру?'], ['Петя', 'Даня, ты лох 🤡'], ['Лиза', 'Я иду!'],
+  ['Ваня', 'Блин, опять контрольная'], ['Кирилл', 'иди нахуй, чмо'], ['Даня', 'Скиньте расписание'],
+  ['Петя', 'ты тупая, не пиши сюда'], ['Аня', 'Спасибо за помощь с алгеброй ❤️'], ['Макс', 'сука, достал'],
+];
+export function MiniSim() {
+  const [on, setOn] = useState(false);
+  const [list, setList] = useState([]);
+  const [hidden, setHidden] = useState(0);
+  const i = useRef(0);
+  useEffect(() => {
+    if (!on) return;
+    const id = setInterval(() => {
+      const [who, text] = FEED[i.current++ % FEED.length];
+      const bad = BAD.test(text);
+      if (bad) setHidden((h) => h + 1);
+      setList((l) => [...l.slice(-4), { who, text, bad, k: i.current }]);
+    }, 1200);
+    return () => clearInterval(id);
+  }, [on]);
+  return (
+    <div className="mini glass">
+      <div className="phone-top"><b>Эмуляция · 7 «Б»</b>
+        <button type="button" className="sim-demo" onClick={() => setOn((v) => !v)}>{on ? '❚❚ Пауза' : '▶ Запустить'}</button>
+      </div>
+      <div className="mini-feed">
+        {list.length === 0 && <p className="sim-empty">Нажмите «Запустить» — сообщения пойдут сами.</p>}
+        {list.map((m) => (
+          <div key={m.k} className={`bubble ${m.bad ? 'hidden caught' : ''}`}>
+            <b>{m.who}</b>{m.bad ? '🛡 Скрыто «Маяком» · сигнал классруку отправлен' : m.text}
+          </div>
+        ))}
+      </div>
+      <div className="mini-count">Скрыто: <b>{hidden}</b></div>
     </div>
   );
 }

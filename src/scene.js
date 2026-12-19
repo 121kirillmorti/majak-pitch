@@ -55,16 +55,16 @@ export function mountScene(canvas, { animate = true } = {}) {
   const pos = [];
   for (let i = 0; i < N; i++) {
     const v = new THREE.Vector3(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1).normalize();
-    v.multiplyScalar(0.6 + rand() * 0.55); // рой кружит вокруг планеты
+    v.multiplyScalar(0.78 + rand() * 0.55); // рой кружит вокруг планеты
     pos.push(v);
   }
-  pos[ALERT].set(0.45, 0.25, 0.85); // тревожный узел ближе к камере
+  pos[ALERT].set(0.5, 0.3, 0.95); // тревожный узел ближе к камере
 
   // Планета из «Орбиты» в центре роя: день/ночь + френель-свечение
   const tl = new THREE.TextureLoader(), base = import.meta.env.BASE_URL + 'tex/';
   const dayTex = tl.load(base + 'earth_atmos_2048.jpg'); dayTex.colorSpace = THREE.SRGBColorSpace;
   const nightTex = tl.load(base + 'earth_lights_2048.png'); nightTex.colorSpace = THREE.SRGBColorSpace;
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(0.42, 64, 64), new THREE.ShaderMaterial({
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(0.6, 64, 64), new THREE.ShaderMaterial({
     uniforms: { uDay: { value: dayTex }, uNight: { value: nightTex } },
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position,1.0);
