@@ -98,6 +98,35 @@ export default function App() {
           onToggle: ({ isActive }) => { if (isActive) { activeRef.current = i; setActive(i); } },
         });
       });
+
+      if (REDUCE) return;
+      const st = (trigger, start, end, scrub = 0.6) => ({ trigger, start, end, scrub });
+
+      // «Маяк» на первом экране: при прокрутке растёт и растворяется
+      gsap.to('.hero h1', { scale: 2.6, letterSpacing: '0.12em', opacity: 0, ease: 'power2.in', scrollTrigger: st('.hero', 'top top', 'bottom top', true) });
+
+      // 32%: сначала тихо, потом резко разлетается в стороны + счётчик 0 → 32
+      const num = document.querySelector('.stat-num');
+      if (num) {
+        gsap.fromTo(num, { scale: 0.5, letterSpacing: '-0.14em', transformOrigin: '0% 60%' },
+          { scale: 1, letterSpacing: '0.05em', ease: 'expo.in', scrollTrigger: st('#problem', 'top bottom', 'top 15%') });
+        const c = { v: 0 };
+        gsap.to(c, { v: 32, ease: 'power2.out', scrollTrigger: st('#problem', 'top 85%', 'top 25%', 0.4), onUpdate: () => { num.textContent = `${Math.round(c.v)}%`; } });
+      }
+
+      // Заголовки: буквы сжаты → резко раскрываются
+      gsap.utils.toArray('.screen:not(.hero) h2:not(.stat-num)').forEach((h) => {
+        gsap.fromTo(h, { letterSpacing: '-0.1em', scale: 0.9, opacity: 0.35, transformOrigin: h.closest('.center') ? '50% 50%' : '0% 50%' },
+          { letterSpacing: '-0.02em', scale: 1, opacity: 1, ease: 'expo.in', scrollTrigger: st(h, 'top 100%', 'top 45%') });
+      });
+
+      // Пункты списков выезжают по очереди
+      gsap.utils.toArray('.more p, .facts span, .li, .stat, .node').forEach((el, k) => {
+        gsap.fromTo(el, { x: -40, opacity: 0 }, { x: 0, opacity: 1, ease: 'power3.out', scrollTrigger: st(el, 'top 98%', 'top 70%', 0.5) });
+      });
+
+      // «Спасибо!» вырастает из маленького и резко раскрывается
+      gsap.fromTo('.thanks', { scale: 0.25, letterSpacing: '-0.15em' }, { scale: 1, letterSpacing: '0em', ease: 'expo.in', scrollTrigger: st('.thanks', 'top 100%', 'top 50%') });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -239,6 +268,7 @@ export default function App() {
             </div>
             <p className="sub">Учитель видит цитату и участников — и сам решает, как поговорить с детьми.</p>
             <div className="facts"><span>Сигнал за секунды</span><span>Цитата и контекст</span><span>Решение за учителем</span><span>История случаев</span></div>
+            <p className="note">«Маяк» не ставит оценок и не наказывает — он даёт взрослому вовремя узнать и спокойно помочь.</p>
           </div>
         </section>
         {/* ЭКРАН 5 (~8 сек)

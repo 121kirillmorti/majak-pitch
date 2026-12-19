@@ -212,3 +212,16 @@ h2.stat-num{background:none;color:var(--warm);animation:none}
 .more,.note{max-width:none}
 .center .sub{max-width:720px}
 @media (max-width:820px){.reveal.in.col{max-width:none}}
+
+/* Крупнее текст (по просьбе) */
+h2{font-size:clamp(32px,4.4vw,60px)}
+h2.big{font-size:clamp(38px,6vw,84px)}
+.stat-num{font-size:clamp(110px,16vw,230px)}
+.lead{font-size:clamp(18px,1.8vw,24px)}
+.sub{font-size:clamp(17px,1.5vw,21px)}
+.more{font-size:17px}
+.facts{font-size:15px}
+.note{font-size:15px}
+.li span,.stat span{font-size:15.5px}
+.stat-num,.hero h1,.thanks,.screen h2{will-change:transform,letter-spacing;display:inline-block}
+.screen h2{display:block}
