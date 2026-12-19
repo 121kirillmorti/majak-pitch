@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 
 // Симулятор группы Telegram «7 Б» с ботом «Маяк» (для живого показа на питче).
 // Логика повторяет bot/majak_bot.py: фильтр травли + команды учителя.
-export const BAD = /(дура|тупо|тупая|тупой|лох|урод|чмо|ничтож|заткн|ненавиж|убью|жирн|🤡)/i;
+// Тот же словарь, что в bot/majak_bot.py: оскорбления + корни русского мата
+export const BAD = new RegExp(
+  '(дура|тупо|тупая|тупой|лох|урод|чмо|ничтож|заткн|ненавиж|убью|жирн|идиот|дебил|даун|🤡|' +
+  'ху[йеёияю]|пизд|мудак|мудил|гандон|долбо[её]б|пидор|пидр|шлюх|залуп)' +
+  '|(?<![а-яё])(?:на|за|вы|у|про|от|по|до|въ|отъ|разъ|съ)?[её]б(?:[аеуиыл]|н)' +
+  '|(?<![а-яё])сук[аиу]|(?<![а-яё])бля',
+  'i',
+);
 const HW = 'Домашка на завтра:\n• алгебра — № 214–216\n• литература — стр. 48, вопросы 1–3';
 const SOS = /(мне плохо|помогите|не хочу жить|меня травят|меня бьют)/i;
 const ASK_HW = /(что задали|что по домашке|какая домашка|домашка\?)/i;
@@ -112,7 +119,24 @@ export function MiniSim() {
   const [on, setOn] = useState(false);
   const [list, setList] = useState([]);
   const [hidden, setHidden] = useState(0);
+  const [text, setText] = useState('');
   const i = useRef(0);
+  const push = (m) => setList((l) => [...l.slice(-4), m]);
+  const send = (e) => {
+    e.preventDefault();
+    const t = text.trim(); if (!t) return;
+    setText('');
+    const k = Date.now();
+    push({ who: 'Вы', text: t, k, me: true });
+    if (BAD.test(t)) {
+      // сообщение мелькнуло — «Маяк» тут же его удаляет и предупреждает
+      setTimeout(() => {
+        setHidden((h) => h + 1);
+        setList((l) => l.map((m) => (m.k === k ? { ...m, bad: true } : m)));
+        push({ who: 'Маяк 🤖', text: '⚠️ Мат и оскорбления в чате класса запрещены. Сообщение удалено, классный руководитель получил сигнал.', k: k + 1, warn: true });
+      }, 700);
+    }
+  };
   useEffect(() => {
     if (!on) return;
     const id = setInterval(() => {
@@ -129,13 +153,17 @@ export function MiniSim() {
         <button type="button" className="sim-demo" onClick={() => setOn((v) => !v)}>{on ? '❚❚ Пауза' : '▶ Запустить'}</button>
       </div>
       <div className="mini-feed">
-        {list.length === 0 && <p className="sim-empty">Нажмите «Запустить» — сообщения пойдут сами.</p>}
+        {list.length === 0 && <p className="sim-empty">Напишите что-нибудь сами — или нажмите «Запустить».</p>}
         {list.map((m) => (
-          <div key={m.k} className={`bubble ${m.bad ? 'hidden caught' : ''}`}>
-            <b>{m.who}</b>{m.bad ? '🛡 Скрыто «Маяком» · сигнал классруку отправлен' : m.text}
+          <div key={m.k} className={`bubble ${m.me ? 'me' : ''} ${m.warn ? 'bot warn' : ''} ${m.bad ? 'hidden caught' : ''}`}>
+            <b>{m.who}</b>{m.bad ? '🛡 Сообщение удалено «Маяком»' : m.text}
           </div>
         ))}
       </div>
+      <form className="sim-input" onSubmit={send}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Напишите сообщение в чат класса…" aria-label="Сообщение" />
+        <button className="btn btn-black sm" type="submit">↑</button>
+      </form>
       <div className="mini-count">Скрыто: <b>{hidden}</b></div>
     </div>
   );
