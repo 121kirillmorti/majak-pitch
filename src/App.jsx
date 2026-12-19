@@ -154,6 +154,7 @@ export default function App() {
               <a href="#join" className="btn btn-black">Запустить пилот</a>
               <a href="#how" className="btn btn-ghost">Как это работает ↓</a>
             </div>
+            <div className="facts"><span>Работает 24/7</span><span>Только чат класса</span><span>Без рекламы</span><span>Настройка за 5 минут</span></div>
           </div>
           <div className="scroll-hint">Листай — маяк включится</div>
         </section>
@@ -168,7 +169,12 @@ export default function App() {
             <p className="lead">учеников травили сверстники за последний месяц.</p>
             <p className="punch">А чат класса учитель не видит.</p>
             <p className="sub">Оскорбления, обидные стикеры и травля всем классом происходят там, куда взрослые не заглядывают.</p>
-            <div className="chips"><Glass className="chip">ЮНЕСКО, 2019</Glass></div>
+            <div className="more">
+              <p>Обидные стикеры и мемы пересылают дальше — травля растёт за минуты.</p>
+              <p>Ребёнок часто молчит: стыдно рассказать взрослым.</p>
+              <p>Учитель узнаёт последним, когда уже поздно.</p>
+            </div>
+            <div className="chips"><Glass className="chip">ЮНЕСКО, 2019</Glass><Glass className="chip">Чат класса</Glass><Glass className="chip">Поздно узнают</Glass></div>
           </div>
         </section>
         {/* ЭКРАН 2 (~10 сек). Источник: UNESCO, «Behind the numbers: Ending school violence and bullying», 2019 —
@@ -191,6 +197,7 @@ export default function App() {
                 </div>
               ))}
             </Glass>
+            <p className="note">Никаких публичных разборов: ни ученик, ни класс не узнают, кто попал в сигнал.</p>
           </div>
         </section>
         {/* ЭКРАН 3 (~10 сек) — здесь тревожный оранжевый узел в 3D гаснет
@@ -220,6 +227,7 @@ export default function App() {
               <Glass className="stat"><b>3 · Пишет</b><span>классруку с контекстом</span></Glass>
             </div>
             <p className="sub">Учитель видит цитату и участников — и сам решает, как поговорить с детьми.</p>
+            <div className="facts"><span>Сигнал за секунды</span><span>Цитата и контекст</span><span>Решение за учителем</span><span>История случаев</span></div>
           </div>
         </section>
         {/* ЭКРАН 5 (~8 сек)
@@ -241,6 +249,7 @@ export default function App() {
                 <Glass key={c} className={`chip ${i === 0 ? 'on' : ''}`}>{c}</Glass>
               ))}
             </div>
+            <p className="note">Без программистов: всё настраивается кнопками прямо в Telegram.</p>
           </div>
         </section>
         {/* ЭКРАН 6 — управление (~8 сек)
@@ -252,6 +261,10 @@ export default function App() {
             <span className="kicker">06 · Для кого и приватность</span>
             <h2>Свои правила у каждого класса</h2>
             <p className="sub">Школа задаёт правила, учитель — строгость. А ещё «Маяк» берёт на себя рутину класса.</p>
+            <div className="more">
+              <p>Не читает личные переписки — только группу, куда его добавили.</p>
+              <p>Не продаёт данные и не показывает рекламу детям.</p>
+            </div>
             <div className="list">
               <Glass className="li"><b>Школам</b><span>Строгость и модераторы под класс.</span></Glass>
               <Glass className="li"><b>Приватность</b><span>Только чат класса. Личку не читает.</span></Glass>
@@ -276,9 +289,11 @@ export default function App() {
             <p className="lead">Начнём с одного класса.</p>
             {/* «сводка через месяц» — предложение формата пилота, уточнить с командой */}
             <p className="sub">Настроим правила вместе со школой и через месяц покажем сводку: что изменилось в чате.</p>
+            <div className="facts"><span>1 класс на старте</span><span>Правила вместе со школой</span><span>Сводка через месяц</span></div>
             <p className="thanks">Спасибо!</p>
             <p className="sub">Спокойствие в каждом классе — с «Маяком».</p>
             <MiniSim />
+            <p className="note">Попробуйте: напишите в чат что-нибудь грубое — «Маяк» удалит это за секунду.</p>
           </div>
           <footer>
             <span>Маяк · спокойствие в каждом классе</span>
